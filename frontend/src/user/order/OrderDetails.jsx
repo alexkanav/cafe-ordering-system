@@ -18,6 +18,7 @@ export default function OrderDetails({ totalCost, loyaltyPercentage,  goTo, post
   const [hasCouponError, setHasCouponError] = useState(false);
   const [isCashPayment, setIsCashPayment] = useState(null);
   const [isCouponLoading, setIsCouponLoading] = useState(false);
+  const [appliedCouponCode, setAppliedCouponCode] = useState("");
 
   const { orderDetails } = useOrder();
   const orderTotal  = Number(totalCost ?? 0);
@@ -47,13 +48,16 @@ export default function OrderDetails({ totalCost, loyaltyPercentage,  goTo, post
         setCouponPercentage(data.discount);
         setIsCouponApplied(true);
         setHasCouponError(false);
+        setAppliedCouponCode(couponCode);
         toast.success("Знижка отримана!");
       } else {
         setHasCouponError(true);
+        setAppliedCouponCode("");
         toast.warning("Помилка при використанні купона.");
       }
     } catch (error) {
       setHasCouponError(true);
+      setAppliedCouponCode("");
       toast.error(error.message || "Не вдалося отримати знижку.");
     } finally {
       setIsCouponLoading(false);
@@ -131,7 +135,7 @@ export default function OrderDetails({ totalCost, loyaltyPercentage,  goTo, post
             <div className="checkout--footer">
               <button onClick={() => goTo(VIEWS.PRODUCT)} className="cancel-btn">Скасувати</button>
               <button
-                onClick={() => postOrder(loyaltyPercentage, couponPercentage, amountToPay, couponCode)}
+                onClick={() => postOrder(loyaltyPercentage, couponPercentage, amountToPay, appliedCouponCode)}
                 disabled={loading || isCashPayment === null}
                 className="apply-btn"
               >
