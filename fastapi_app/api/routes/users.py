@@ -136,6 +136,12 @@ def place_order_endpoint(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(e),
         )
+    except ConflictError as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(e),
+        )
     except DomainValidationError as e:
         db.rollback()
         raise HTTPException(

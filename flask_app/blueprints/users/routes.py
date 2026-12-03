@@ -100,6 +100,10 @@ def place_order_endpoint():
         g.db.rollback_needed = True
         return jsonify(detail=str(e)), 404
 
+    except ConflictError as e:
+        g.db.rollback_needed = True
+        return jsonify(detail=str(e)), 409
+
     except DomainValidationError as e:
         g.db.rollback_needed = True
         return jsonify(detail=str(e)), 400
