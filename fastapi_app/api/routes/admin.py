@@ -1,7 +1,17 @@
 import logging
 
-from fastapi import APIRouter, Depends, status, HTTPException, Response, Query, UploadFile, File, Request, \
-    BackgroundTasks
+from fastapi import (
+    APIRouter,
+    Depends,
+    status,
+    HTTPException,
+    Response,
+    Query,
+    UploadFile,
+    File,
+    Request,
+    BackgroundTasks,
+)
 from fastapi_cache import FastAPICache
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -185,20 +195,29 @@ def get_unread_notification_count_endpoint(
     return {"unread_notif_count": unread_notifications_count}
 
 
-@router.get('/statistics', response_model=schemas.StatisticsResponseSchema)
-def statistics_endpoint(
+@router.get('/analytics/sales', response_model=schemas.SummaryAnalyticsResponseSchema)
+def sales_summary_endpoint(
+        params: schemas.AnalyticsQuerySchema = Depends(),
+        _: schemas.CurrentUserSchema = Depends(require_min_role(UserRole.staff)),
+        db: Session = Depends(get_db)
+):
+    sales_summary = services.get_sales_summary(
+        db,
+        params.start_date,
+        params.end_date,
+        params.interval
+    )
+    return {"sales_summary": sales_summary}
+
+
+@router.get('/analytics/dishes', response_model=schemas.DishAnalyticsResponseSchema)
+def dish_statistics(
         params: schemas.StatisticsQuerySchema = Depends(),
         _: schemas.CurrentUserSchema = Depends(require_min_role(UserRole.staff)),
         db: Session = Depends(get_db)
 ):
-    if params.start_date > params.end_date:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="start_date must be before or equal to end_date"
-        )
-    sales_summary = services.get_sales_summary(db, params.start_date, params.end_date)
-    dish_order_stats = services.get_dish_order_stats(db)
-    return {"sales_summary": sales_summary, "dish_order_stats": dish_order_stats}
+    dish_order_stats = services.get_dishes_statistics(db, params.start_date, params.end_date)
+    return {"dish_order_stats": dish_order_stats}
 
 
 @router.get('/coupons', response_model=list[schemas.CouponSchema])

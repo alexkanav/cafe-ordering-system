@@ -1,5 +1,4 @@
 import logging
-from datetime import datetime
 
 from flask import Blueprint, request, jsonify, g
 from flask_jwt_extended import create_access_token, set_access_cookies, unset_jwt_cookies
@@ -127,32 +126,46 @@ def complete_order_endpoint(order_id: int):
     return jsonify(message=f"Замовлення:{order_id} виконано."), 200
 
 
-@admin_bp.route("/statistics", methods=["GET"])
+@admin_bp.route('/analytics/sales', methods=["GET"])
 @role_required(UserRole.staff, inject_user=False)
-def statistics_endpoint():
-    start_raw = request.args.get("startDate")
-    end_raw = request.args.get("endDate")
-
-    if not start_raw or not end_raw:
-        return jsonify(detail="startDate and endDate are required"), 400
-
+def sales_summary_endpoint():
     try:
-        start_date = datetime.strptime(start_raw, "%Y-%m-%d").date()
-        end_date = datetime.strptime(end_raw, "%Y-%m-%d").date()
+        params = schemas.AnalyticsQuerySchema.model_validate(
+            request.args.to_dict()
+        )
+    except ValidationError as error:
+        return jsonify(
+            detail=error.errors(include_url=False, include_context=False)
+        ), 400
 
-        if start_date > end_date:
-            return jsonify(detail="startDate must be before endDate"), 400
-
-        sales_summary = services.get_sales_summary(g.db, start_date, end_date)
-
-        dish_order_stats = services.get_dish_order_stats(g.db)
-
-    except ValueError:
-        return jsonify(detail="Invalid date format. Use YYYY-MM-DD"), 400
+    sales_summary = services.get_sales_summary(
+        g.db,
+        params.start_date,
+        params.end_date,
+        params.interval
+    )
 
     return jsonify(
-        sales_summary=sales_summary.model_dump(),
-        dish_order_stats=dish_order_stats.model_dump(),
+        sales_summary=sales_summary.model_dump()
+    ), 200
+
+
+@admin_bp.route('/analytics/dishes', methods=["GET"])
+@role_required(UserRole.staff, inject_user=False)
+def dish_statistics_endpoint():
+    try:
+        params = schemas.StatisticsQuerySchema.model_validate(
+            request.args.to_dict()
+        )
+    except ValidationError as error:
+        return jsonify(
+            detail=error.errors(include_url=False, include_context=False)
+        ), 400
+
+    dish_order_stats = services.get_dishes_statistics(g.db, params.start_date, params.end_date)
+
+    return jsonify(
+        dish_order_stats=dish_order_stats.model_dump()
     ), 200
 
 

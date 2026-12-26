@@ -19,3 +19,8 @@ class CommentStatus(str, Enum):
     pending = "pending"
     approved = "approved"
     rejected = "rejected"
+
+
+class AnalyticsInterval(str, Enum):
+    hour = "hour"
+    day = "day"

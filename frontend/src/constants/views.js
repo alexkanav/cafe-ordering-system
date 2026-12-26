@@ -6,5 +6,6 @@ export const VIEWS = {
   DASHBOARD: 'Dashboard',
   MANAGEMENT: 'Management',
   STATISTICS: 'Statistics',
-  NOTIFICATION: 'Notification'
+  NOTIFICATION: 'Notification',
+  ANALYTICS: 'ANALYTICS'
 };

@@ -1,9 +1,10 @@
-from datetime import datetime, date
-from sqlalchemy import ForeignKey, Enum, DateTime, Date, String
+from datetime import datetime
+
+from sqlalchemy import ForeignKey, Enum, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from utils.enums import NotificationType
 from infrastructure.db.base import Base
+from utils.enums import NotificationType
 
 
 class Staff(Base):
@@ -74,27 +75,3 @@ class AdminNotification(Base):
 
     def __repr__(self):
         return f"<AdminNotification {self.id} title={self.title!r}>"
-
-
-class SalesSummary(Base):
-    __tablename__ = 'sales_summary'
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    date: Mapped[date] = mapped_column(Date, unique=True)
-    total_sales: Mapped[float]
-    orders: Mapped[int]
-    returning_customers: Mapped[int]
-
-    def __repr__(self):
-        return f"<Sales_summary {self.date}>"
-
-
-class DishOrdersStats(Base):
-    __tablename__ = 'dish_orders_stats'
-
-    id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(String(10), unique=True)
-    orders: Mapped[int]
-
-    def __repr__(self):
-        return f"<Dishes_orders_stats {self.code}>"
