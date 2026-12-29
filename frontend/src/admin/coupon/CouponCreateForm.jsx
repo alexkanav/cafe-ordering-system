@@ -1,95 +1,150 @@
-import React, { useState } from "react";
-import { toast } from 'react-toastify';
+import { useState } from "react";
+import { toast } from "react-toastify";
 import DatePicker, { registerLocale } from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import uk from "date-fns/locale/uk";
 
+import BlankIcon from "../../Components/icons/BlankIcon";
+import DateIcon from "../../Components/icons/DateIcon";
+import { formatDate } from '../../utils/dateUtils';
+
 registerLocale("uk", uk);
 
 
-export default function CouponCreateForm({ onSubmit, coupons = [], createCoupon }) {
+export default function CouponCreateForm({
+  createCoupon,
+  isSubmitting,
+}) {
   const [discount, setDiscount] = useState("");
   const [expiresAt, setExpiresAt] = useState(new Date());
   const [isExpires, setIsExpires] = useState(false);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const isValidDiscount =
+    Number.isInteger(Number(discount)) &&
+    Number(discount) >= 1 &&
+    Number(discount) <= 99;
 
-    const numDiscount = Number(discount);
-
-    if (isNaN(numDiscount) || numDiscount < 1 || numDiscount > 99) {
-      toast.warning("Знижка має бути від 1 до 99%");
-      return;
-    }
-    const expiresAtStr = expiresAt.toISOString().slice(0, 10);
-
-    createCoupon({
-      discount_value: numDiscount,
-      expires_at: isExpires ? expiresAtStr : null,
-    });
-
+  const resetForm = () => {
     setDiscount("");
     setIsExpires(false);
     setExpiresAt(new Date());
   };
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!isValidDiscount) {
+      toast.warning("Знижка має бути цілим числом від 1 до 99%");
+      return;
+    }
+
+    if (isExpires && !expiresAt) {
+      toast.warning("Оберіть термін дії купона");
+      return;
+    }
+
+    const couponData = {
+      discount_value: Number(discount),
+      expires_at: isExpires ? formatDate(expiresAt) : null,
+    };
+
+    try {
+      await createCoupon(couponData);
+      resetForm();
+    } catch (error) {
+      console.error("Coupon creation failed:", error);
+    }
+  };
+
   return (
-    <div className="dashboard-form">
-      <h3>Створити новий купон</h3>
-      <form onSubmit={handleSubmit}>
-        <label>
-          Процент знижки:
-          <input
-            type="number"
-            placeholder="Число від 1 до 99"
-            value={discount}
-            onChange={(e) => setDiscount(e.target.value)}
-            min="1"
-            max="99"
-            required
-          />
-        </label>
-
-        <div className="radio-group">
-          <label>
-            <input
-              type="radio"
-              name="expires"
-              checked={!isExpires}
-              onChange={() => setIsExpires(false)}
-            />
-            Безстроковий
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              name="expires"
-              checked={isExpires}
-              onChange={() => setIsExpires(true)}
-            />
-            З терміном дії
-          </label>
+    <div className="dashboard-page">
+      <div className="dashboard-filter">
+        <div>
+          <h3>Створити купон</h3>
         </div>
 
-        {isExpires && (
-          <DatePicker
-            selected={expiresAt}
-            onChange={(date) => setExpiresAt(date)}
-            dateFormat="dd-MM-yyyy"
-            locale="uk"
-            className="date-picker"
-          />
-        )}
+        <form onSubmit={handleSubmit}>
+          {/* Discount */}
+          <div className="date-field">
+            <label className="discount-label">
+              <span>Процент знижки:</span>
 
-        <button
-          type="submit"
-          className="btn-submit"
-          disabled={!discount || discount < 1 || discount > 99}
-        >
-          Створити купон
-        </button>
-      </form>
+              <input
+                type="number"
+                placeholder="Число від 1 до 99"
+                value={discount}
+                onChange={(e) => setDiscount(e.target.value)}
+                min="1"
+                max="99"
+                step="1"
+                required
+                disabled={isSubmitting}
+              />
+            </label>
+          </div>
+
+          {/* Expiration type */}
+          <div className="interval-field">
+            <div className="dashboard-group">
+              <div className="radio-group">
+
+                <label className={!isExpires ? "active" : ""}>
+                  <input
+                    type="radio"
+                    name="interval"
+                    checked={!isExpires}
+                    onChange={() => setIsExpires(false)}
+                    disabled={isSubmitting}
+                  />
+
+                  <BlankIcon />
+                  Безстроковий
+                </label>
+
+                <label className={isExpires ? "active" : ""}>
+                  <input
+                    type="radio"
+                    name="interval"
+                    checked={isExpires}
+                    onChange={() => setIsExpires(true)}
+                    disabled={isSubmitting}
+                  />
+
+                  <DateIcon />
+                  З терміном
+                </label>
+
+              </div>
+            </div>
+          </div>
+
+          {/* Expiration date */}
+          {isExpires && (
+            <DatePicker
+              selected={expiresAt}
+              onChange={(date) => setExpiresAt(date)}
+              dateFormat="dd-MM-yyyy"
+              locale="uk"
+              className="date-picker"
+              minDate={new Date()}
+              disabled={isSubmitting}
+              required
+            />
+          )}
+
+          {/* Submit */}
+          <div className="filter-buttons">
+            <button
+              type="submit"
+              className="coupon-btn"
+              disabled={!isValidDiscount || isSubmitting}
+            >
+              {isSubmitting ? "Створення..." : "Створити купон"}
+            </button>
+          </div>
+
+        </form>
+      </div>
     </div>
   );
 }
