@@ -1,7 +1,7 @@
 import telegram from '../../assets/images/teleg.png';
 import whatsapp from '../../assets/images/whatsapp.png';
 import { useScrollAnimation } from '../../hooks/useScrollAnimation';
-
+import './Contacts.css';
 
 export default function Contacts({ contacts, weekdays, openingHours}) {
   const elementRef = useScrollAnimation();

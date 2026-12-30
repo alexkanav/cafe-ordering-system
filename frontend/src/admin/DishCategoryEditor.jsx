@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
+
 import { sendToServer } from '../utils/api';
 import { Form, SelectType, InputType, ImageUploader, Spinner } from '../components';
 import { config } from '../config';
-
+import "./DishCategoryEditor.css";
 
 export default function DishCategoryEditor() {
   const [categories, setCategories] = useState(null);

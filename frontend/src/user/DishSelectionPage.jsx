@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { toast } from 'react-toastify';
+
 import { Header, Footer, Spinner } from '../components';
 import ProductViewer from './menu/ProductViewer';
 import OrderSummary from './order/OrderSummary';
 import TableSelection from './TableSelection';
 import { useOrder } from '../context/OrderContext';
 import { VIEWS } from '../constants/views';
-import heart from '../assets/images/heart.svg';
-import star from '../assets/images/star.svg';
+import HeartIcon from '../components/icons/HeartIcon';
+import StarIcon from '../components/icons/StarIcon';
 import { sendToServer } from '../utils/api';
 
 
@@ -77,10 +78,10 @@ export default function DishSelectionPage() {
     [VIEWS.SUMMARY]: <OrderSummary goTo={goTo} totalCost={totalCost} tableNumber={tableNumber} />,
   };
 
-  const navLinks = (currentView === VIEWS.PRODUCT)
+  const navLinks = currentView === VIEWS.PRODUCT
     ? [
-        { to: `#category_${menuCategories.length - 2}`, src: heart, alt: 'Популярні страви', name: 'Популярне' },
-        { to: `#category_${menuCategories.length - 1}`, src: star, alt: 'Рекомендовані страви', name: 'Рекомендуємо' },
+        { to: `#category_${menuCategories.length - 2}`, icon: HeartIcon, name: 'Популярне' },
+        { to: `#category_${menuCategories.length - 1}`, icon: StarIcon, name: 'Рекомендуємо' },
       ]
     : [];
 

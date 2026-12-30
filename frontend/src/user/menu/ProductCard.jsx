@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
+
 import AddOnMenu from './AddOnMenu';
 import { sendToServer } from '../../utils/api';
-import love from '../../assets/images/love.jpg';
-import star from '../../assets/images/star.svg';
-import likeW from '../../assets/images/likeW.jpg';
-import likeB from '../../assets/images/likeB.jpg';
 import { useOrder } from '../../context/OrderContext';
 import { config } from '../../config';
+import HeartIcon from '../../components/icons/HeartIcon'
+import StarIcon from '../../components/icons/StarIcon'
+import ThumbsUpIcon from '../../components/icons/ThumbsUpIcon'
+import './Menu.css';
 
 
 export default function ProductCard(props) {
@@ -58,21 +59,27 @@ export default function ProductCard(props) {
           {price} грн.
 
           {isPop && (
-            <img className="card-icon" src={love} alt="Популярне" />
+            <HeartIcon className="card-heart-icon" />
           )}
 
           {isRec && (
-            <img className="card-icon" src={star} alt="Рекомендуємо" />
+            <StarIcon className="card-star-icon" />
           )}
 
-          <img
-            className="like-icon"
-            src={likeDish ? likeB : likeW}
-            alt="Лайк"
+          <button
+            className="like-btn"
             onClick={!likeDish ? addLikeToDish : undefined}
-            style={{ cursor: !likeDish ? 'pointer' : 'default' }}
-          />
-          <span className="num-like-menu">{likes + (likeDish ? 1 : 0)}</span>
+            aria-pressed={likeDish}
+            aria-label="Like"
+            style={{
+              background: 'none',
+              border: 'none',
+              cursor: !likeDish ? 'pointer' : 'default'
+            }}
+          >
+            <ThumbsUpIcon liked={likeDish} className="like-icon" />
+            <span className="num-like">{likes + (likeDish ? 1 : 0)}</span>
+          </button>
         </div>
 
         <p className={`product-description ${!showDetails ? "description-collapsed" : ""}`}>

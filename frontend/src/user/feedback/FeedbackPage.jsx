@@ -1,13 +1,13 @@
 import { Header, Footer } from '../../components';
 import CommentForm from './CommentForm';
-import hot from '../../assets/images/hot.svg';
-import home from '../../assets/images/home.svg';
+import HomeIcon from '../../components/icons/HomeIcon';
+import DishesIcon from '../../components/icons/DishesIcon';
 
 
 export default function FeedbackPage() {
   const navLinks = [
-    { to: "/", src: home, alt: 'Головна', name: 'Головна' },
-    { to: "/menu", src: hot, alt: 'Меню', name: 'Меню' },
+    { to: "/", icon: HomeIcon, name: 'Головна' },
+    { to: "/menu", icon: DishesIcon, name: 'Меню' },
   ];
 
   return (

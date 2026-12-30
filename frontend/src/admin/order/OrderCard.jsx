@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
+
 import { sendToServer } from '../../utils/api';
 import OrderItemsList from '../../components/order/OrderItemsList';
 import OrderPriceSummary from '../../components/order/OrderPriceSummary';
-
+import './Order.css';
 
 export default function OrderCard({ selectedOrder, setSelectedOrder }) {
   const [isLoading, setIsLoading] = useState(false);

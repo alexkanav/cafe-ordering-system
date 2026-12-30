@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { sendToServer } from '../utils/api';
-import { Spinner } from '../components';
 
+import { sendToServer } from '../../utils/api';
+import { Spinner } from '../../components';
+import CommentTextIcon from '../../components/icons/CommentTextIcon';
+import './Notification.css';
 
 export default function AdminNotification({ unreadNotificationsCount, setUnreadNotificationsCount }) {
   const [notifications, setNotifications] = useState([]);
@@ -51,9 +53,19 @@ export default function AdminNotification({ unreadNotificationsCount, setUnreadN
   if (loading) return <Spinner />;
 
   return (
-    <div className='admin-notification'>
-      <div className='notif-container'>
-        <h2> Сповіщення адміністратора</h2>
+    <div className='dashboard-page'>
+      <div className='dashboard-filter'>
+        <div className="filter-heading">
+          <div className="filter-icon">
+            <CommentTextIcon />
+          </div>
+          <div>
+            <h3>Сповіщення адміністратора</h3>
+
+            <p>Оберіть дати для отримання статистики</p>
+          </div>
+        </div>
+
         {notifications.length === 0 ? (
           <p>Немає нових сповіщень.</p>
         ) : (
@@ -81,7 +93,9 @@ export default function AdminNotification({ unreadNotificationsCount, setUnreadN
                     </div>
                   )}
                   <p className='notif-message'>
-                    {isExpanded ? n.message : n.message.slice(0, 100) + "..."}
+                    {isExpanded || n.message.length <= 100
+                      ? n.message
+                      : `${n.message.slice(0, 100)}...`}
                   </p>
 
                   {isExpanded && (

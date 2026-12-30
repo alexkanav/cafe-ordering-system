@@ -1,12 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { VIEWS } from '../constants/views';
-import { sendToServer } from '../utils/api';
-import Statistics from './Statistics';
-import MenuManagement from './MenuManagement';
-import AdminNotification from './AdminNotification';
+import { VIEWS } from '../../constants/views';
+import { sendToServer } from '../../utils/api';
+
+import Analytics from '../Analytics';
+import MenuManagement from '../MenuManagement';
+import AdminNotification from '../notification/AdminNotification';
+import TrendingIcon from '../../components/icons/TrendingIcon';
+import ManagementIcon from '../../components/icons/ManagementIcon';
+import BellOutlineIcon from '../../components/icons/BellOutlineIcon';
+import './Dashboard.css';
+
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState(VIEWS.STATISTICS);
+  const [activeTab, setActiveTab] = useState(VIEWS.ANALYTICS);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
 
   useEffect(() => {
@@ -27,10 +33,11 @@ export default function Dashboard() {
   }, []);
 
   const TABS = {
-    [VIEWS.STATISTICS]: { name: 'Статистика', component: <Statistics /> },
-    [VIEWS.MANAGEMENT]: { name: 'Керування', component: <MenuManagement /> },
+    [VIEWS.ANALYTICS]: { name: 'Аналітика', icon: <TrendingIcon />, component: <Analytics /> },
+    [VIEWS.MANAGEMENT]: { name: 'Керування', icon: <ManagementIcon />, component: <MenuManagement /> },
     [VIEWS.NOTIFICATION]: {
       name: 'Сповіщення',
+      icon: <BellOutlineIcon />,
       component: (
         <AdminNotification
           unreadNotificationsCount={unreadNotificationsCount}
@@ -42,14 +49,19 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="admin-menu">
+      <div className="dashboard-menu">
         {Object.entries(TABS).map(([key, value]) => (
           <button
             key={key}
-            className={`menu-btn ${activeTab === key ? 'active' : ''}`}
+            className={`dashboard-menu-btn ${activeTab === key ? 'active' : ''}`}
             onClick={() => setActiveTab(key)}
           >
-            {value.name}
+            <span className="filter-icon-menu">
+            {value.icon}
+            </span>
+            <span>
+              {value.name}
+            </span>
 
             {key === VIEWS.NOTIFICATION && unreadNotificationsCount > 0 && (
               <span className="notification-badge">
@@ -60,7 +72,7 @@ export default function Dashboard() {
         ))}
       </div>
 
-      <div className="admin-content">
+      <div className="dashboard-content">
         {TABS[activeTab].component}
       </div>
     </>

@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+
 import Description from './Description';
 import ImageCarousel from '../menu/ImageCarousel';
 import Comments from '../feedback/Comments';
 import Contacts from './Contacts';
 import { Footer } from '../../components';
 import logo from '../../assets/images/cafegray.png';
-import hot from '../../assets/images/hot2.svg';
-import text from '../../assets/images/text.svg';
+import HotCupIcon from '../../components/icons/HotCupIcon';
+import CommentTextIcon from '../../components/icons/CommentTextIcon';
+import DishesIcon from '../../components/icons/DishesIcon';
 import { config } from '../../config';
 
 
-export default function Home() {
+export default function Home({ navLinks = [] }) {
   const navigate = useNavigate();
 
   return (
@@ -22,16 +24,18 @@ export default function Home() {
             <Link to="/" aria-label="Головна сторінка">
               <img id="logo" src={logo} alt="Cafe Logo" />
             </Link>
+
             <nav className="top-nav-menu">
               <Link className="header-butt" to="/menu">
-                <img className="logo-menu" src={hot} alt="Меню" />
+                <HotCupIcon className="logo-menu" />
                 <span className="top-menu-label">Меню</span>
               </Link>
               <a className="header-butt" href="#comments">
-                <img className="logo-menu" src={text} alt="Відгуки" />
+                <CommentTextIcon className="logo-menu" />
                 <span className="top-menu-label">Відгуки</span>
               </a>
             </nav>
+
           </div>
 
           <Description description={config?.DESCRIPTION || []} />
@@ -57,11 +61,12 @@ export default function Home() {
       />
 
       <div className="button-wrapper">
-        <button className="order-button" onClick={() => navigate('/menu')}>Меню для замовлення</button>
+        <button className="order-button" onClick={() => navigate('/menu')}>     <DishesIcon className="menu-icon" />
+          Меню для замовлення
+        </button>
       </div>
 
       <Footer />
     </div>
   );
 }
-
